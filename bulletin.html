@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<meta charset="UTF-8">
+<title>Bulletin trimestriel</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+
+body{
+font-family:Arial;
+background:#f4f6f9;
+padding:30px;
+}
+
+table{
+border-collapse:collapse;
+width:100%;
+background:white;
+margin-top:20px;
+}
+
+th,td{
+border:1px solid #ddd;
+padding:8px;
+text-align:center;
+}
+
+textarea{
+width:100%;
+height:80px;
+margin-top:20px;
+}
+
+button{
+margin-top:20px;
+padding:10px;
+background:#2d6cdf;
+border:none;
+color:white;
+border-radius:6px;
+cursor:pointer;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>Bulletin trimestriel</h1>
+
+<p id="nom"></p>
+
+<table>
+
+<thead>
+<tr>
+<th>Évaluation</th>
+<th>Note</th>
+</tr>
+</thead>
+
+<tbody id="tableNotes"></tbody>
+
+</table>
+
+<h3 id="moyenne"></h3>
+
+<textarea id="appreciation" placeholder="Appréciation du professeur"></textarea>
+
+<br>
+
+<button onclick="genererPDF()">Télécharger le bulletin PDF</button>
+
+<script type="module">
+
+import { db } from "./firebase.js"
+
+import {
+collection,
+getDocs
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"
+
+const eleve = localStorage.getItem("user") || "Assia Gueblaoui"
+
+document.getElementById("nom").innerText="Élève : "+eleve
+
+let notes=[]
+
+async function chargerNotes(){
+
+const snap=await getDocs(collection(db,"notes"))
+
+const tbody=document.getElementById("tableNotes")
+
+tbody.innerHTML=""
+
+let total=0
+let count=0
+
+snap.forEach(d=>{
+
+const data=d.data()
+
+if(data.eleve===eleve){
+
+tbody.innerHTML+=`
+
+<tr>
+
+<td>${data.evaluation}</td>
+<td>${data.note}</td>
+
+</tr>
+
+`
+
+total+=parseFloat(data.note)
+count++
+
+}
+
+})
+
+let moyenne = count ? (total/count).toFixed(2) : "-"
+
+document.getElementById("moyenne").innerText="Moyenne : "+moyenne
+
+}
+
+chargerNotes()
+
+window.genererPDF = function(){
+
+const { jsPDF } = window.jspdf
+
+const doc = new jsPDF()
+
+doc.text("Bulletin scolaire",20,20)
+
+doc.text("Élève : "+eleve,20,30)
+
+let y=40
+
+const rows=document.querySelectorAll("#tableNotes tr")
+
+rows.forEach(row=>{
+
+const cols=row.querySelectorAll("td")
+
+doc.text(cols[0].innerText,20,y)
+
+doc.text(cols[1].innerText,120,y)
+
+y+=10
+
+})
+
+doc.text(document.getElementById("moyenne").innerText,20,y+10)
+
+doc.text("Appréciation :",20,y+25)
+
+doc.text(document.getElementById("appreciation").value,20,y+35)
+
+doc.save("bulletin.pdf")
+
+}
+
+</script>
+
+</body>
+
+</html>

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<meta charset="UTF-8">
+<title>Devoirs</title>
+
+<style>
+
+body{
+font-family:Arial;
+background:#f4f6f9;
+padding:30px;
+}
+
+.box{
+background:white;
+padding:20px;
+border-radius:8px;
+width:400px;
+margin-bottom:20px;
+}
+
+input,textarea,select{
+width:100%;
+padding:8px;
+margin-top:6px;
+margin-bottom:10px;
+}
+
+button{
+padding:10px;
+background:#2d6cdf;
+border:none;
+color:white;
+border-radius:6px;
+cursor:pointer;
+}
+
+table{
+border-collapse:collapse;
+width:100%;
+background:white;
+}
+
+th,td{
+border:1px solid #ddd;
+padding:8px;
+text-align:center;
+}
+
+.alertEval{
+color:red;
+font-weight:bold;
+}
+
+.alertDevoir{
+color:orange;
+font-weight:bold;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>Devoirs</h1>
+
+<div class="box">
+
+<input id="titre" placeholder="Titre du devoir">
+
+<textarea id="description" placeholder="Description"></textarea>
+
+<input id="date" type="date">
+
+<select id="alerte">
+
+<option value="">Aucune alerte</option>
+<option value="evaluation">Alerte évaluation</option>
+<option value="devoir">Alerte devoir à rendre</option>
+
+</select>
+
+<button onclick="ajouterDevoir()">Ajouter devoir</button>
+
+</div>
+
+<table>
+
+<thead>
+
+<tr>
+<th>Titre</th>
+<th>Description</th>
+<th>Date</th>
+<th>Alerte</th>
+</tr>
+
+</thead>
+
+<tbody id="liste"></tbody>
+
+</table>
+
+<script type="module">
+
+import { db } from "./firebase.js"
+
+import {
+collection,
+addDoc,
+getDocs
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"
+
+window.ajouterDevoir = async function(){
+
+const titre=document.getElementById("titre").value
+const description=document.getElementById("description").value
+const date=document.getElementById("date").value
+const alerte=document.getElementById("alerte").value
+
+await addDoc(collection(db,"devoirs"),{
+
+titre:titre,
+description:description,
+date:date,
+alerte:alerte
+
+})
+
+chargerDevoirs()
+
+}
+
+async function chargerDevoirs(){
+
+const snap=await getDocs(collection(db,"devoirs"))
+
+const tbody=document.getElementById("liste")
+
+tbody.innerHTML=""
+
+snap.forEach(d=>{
+
+const devoir=d.data()
+
+let alerteText=""
+
+if(devoir.alerte==="evaluation"){
+
+alerteText="<span class='alertEval'>⚠ Alerte évaluation</span>"
+
+}
+
+else if(devoir.alerte==="devoir"){
+
+alerteText="<span class='alertDevoir'>⚠ Devoir à rendre</span>"
+
+}
+
+else{
+
+alerteText="—"
+
+}
+
+tbody.innerHTML+=`
+
+<tr>
+
+<td>${devoir.titre}</td>
+
+<td>${devoir.description}</td>
+
+<td>${devoir.date}</td>
+
+<td>${alerteText}</td>
+
+</tr>
+
+`
+
+})
+
+}
+
+chargerDevoirs()
+
+</script>
+
+</body>
+
+</html>

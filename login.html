@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<meta charset="UTF-8">
+<title>Connexion</title>
+
+<style>
+
+body{
+font-family:Arial;
+background:#f4f6f9;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+}
+
+.box{
+background:white;
+padding:40px;
+border-radius:8px;
+width:300px;
+text-align:center;
+box-shadow:0 0 10px rgba(0,0,0,0.1);
+}
+
+input{
+width:100%;
+padding:10px;
+margin-top:10px;
+margin-bottom:10px;
+}
+
+button{
+width:100%;
+padding:10px;
+background:#2d6cdf;
+border:none;
+color:white;
+border-radius:6px;
+cursor:pointer;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="box">
+
+<h2>Connexion</h2>
+
+<input id="identifiant" placeholder="Identifiant">
+
+<input id="password" type="password" placeholder="Mot de passe">
+
+<button onclick="login()">Se connecter</button>
+
+<p id="message"></p>
+
+</div>
+
+<script type="module">
+
+import { db } from "./firebase.js"
+
+import {
+collection,
+getDocs
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"
+
+window.login = async function(){
+
+const identifiant=document.getElementById("identifiant").value
+const password=document.getElementById("password").value
+
+const snap=await getDocs(collection(db,"users"))
+
+let trouve=false
+
+snap.forEach(d=>{
+
+const user=d.data()
+
+if(user.identifiant===identifiant && user.password===password){
+
+trouve=true
+
+if(user.role==="eleve"){
+
+localStorage.setItem("user",identifiant)
+window.location="eleve.html"
+
+}
+
+if(user.role==="professeur"){
+
+window.location="professeur.html"
+
+}
+
+if(user.role==="responsable"){
+
+window.location="sahraoui.html"
+
+}
+
+}
+
+})
+
+if(!trouve){
+
+document.getElementById("message").innerText="Identifiant incorrect"
+
+}
+
+}
+
+</script>
+
+</body>
+
+</html>
